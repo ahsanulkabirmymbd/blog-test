@@ -1,0 +1,82 @@
+<div class="container mt-4">
+  <section class="admin-hero mb-4">
+    <div>
+      <span class="admin-hero__eyebrow">Operations Dashboard</span>
+      <h1>Admin Dashboard</h1>
+      <p class="mb-0">A separate back-end system optimized for oversight, publishing, and media workflows.</p>
+    </div>
+    <div class="admin-hero__meta">
+      <span class="badge bg-primary">Signed in as <%= user.username %></span>
+      <span class="badge bg-dark"><%= user.email %></span>
+    </div>
+  </section>
+
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="card admin-kpi-card h-100">
+        <div class="card-body">
+          <div class="admin-kpi-card__label">Library</div>
+          <h5 class="card-title">Articles</h5>
+          <p class="card-text">Review published entries, search titles, and manage updates from one table.</p>
+          <a href="/admin/articles" class="btn btn-primary">View Articles</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card admin-kpi-card h-100">
+        <div class="card-body">
+          <div class="admin-kpi-card__label">Publishing</div>
+          <h5 class="card-title">Add Article</h5>
+          <p class="card-text">Open the editor, attach media, and publish a new post under your account.</p>
+          <a href="/admin/article-add" class="btn btn-success">Create Article</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card admin-kpi-card h-100">
+        <div class="card-body">
+          <div class="admin-kpi-card__label">Assets</div>
+          <h5 class="card-title">Media</h5>
+          <p class="card-text">Upload, preview, and remove supporting assets from the media library.</p>
+          <a href="/admin/media" class="btn btn-outline-primary">Open Media</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card admin-summary-card mt-4">
+    <div class="card-header">
+      <h5 class="mb-0">Quick Stats</h5>
+    </div>
+    <div class="card-body">
+      <div class="row g-3 text-center">
+        <div class="col-sm-6 col-xl-3">
+          <div class="admin-metric">
+            <strong>0</strong>
+            <span>Total Articles</span>
+          </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+          <div class="admin-metric">
+            <strong>0</strong>
+            <span>Published Today</span>
+          </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+          <div class="admin-metric">
+            <strong>0</strong>
+            <span>Draft Articles</span>
+          </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+          <div class="admin-metric">
+            <strong>1</strong>
+            <span>Active Users</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

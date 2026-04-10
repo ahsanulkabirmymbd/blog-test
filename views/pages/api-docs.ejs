@@ -1,0 +1,632 @@
+<%
+title = 'API Docs';
+%>
+
+<section class="jumbotron api-docs-hero mb-4">
+    <div class="api-docs-hero__copy">
+        <span class="home-hero__eyebrow">Developer Guide</span>
+        <h1 class="display-4">Simple and detailed API documentation for this application.</h1>
+        <p class="lead mb-0">This page explains what each API endpoint does, when authentication is required, which parameters are supported, and how to call the API with practical examples.</p>
+    </div>
+    <div class="api-docs-hero__meta">
+        <div class="api-docs-badge">
+            <strong>Base URL</strong>
+            <span><%= apiBaseUrl %></span>
+        </div>
+        <div class="api-docs-badge">
+            <strong>Best For</strong>
+            <span>Developers integrating articles, media, and uploads into external clients</span>
+        </div>
+    </div>
+</section>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card api-docs-card h-100">
+            <div class="card-body">
+                <h2 class="h4">1. Before You Start</h2>
+                <p class="mb-2">The API is split into two groups:</p>
+                <ul class="mb-0">
+                    <li>Public read endpoints for listing and viewing content.</li>
+                    <li>Protected write endpoints for creating, uploading, and deleting data.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card api-docs-card h-100">
+            <div class="card-body">
+                <h2 class="h4">2. Authentication</h2>
+                <p class="mb-2">Protected endpoints accept either:</p>
+                <ul class="mb-3">
+                    <li>A logged-in admin session from the browser.</li>
+                    <li>API headers from an external client.</li>
+                </ul>
+                <pre class="api-docs-pre"><code>api_id: <%= apiCredentials.id %>
+api_key: <%= apiCredentials.key %></code></pre>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card api-docs-card h-100">
+            <div class="card-body">
+                <h2 class="h4">3. Response Format</h2>
+                <p>All endpoints return JSON. Successful responses use `success: true`. Errors use `success: false` and usually include `error` and `message`.</p>
+                <pre class="api-docs-pre"><code>{
+  "success": false,
+  "error": "Authentication required",
+  "message": "API_ID and API_KEY headers are required for this operation"
+}</code></pre>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="card api-docs-card mt-4">
+    <div class="card-body p-4">
+        <h2 class="mb-3">Quick Route Summary</h2>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Method</th>
+                        <th>Route</th>
+                        <th>Auth</th>
+                        <th>Purpose</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>GET</code></td>
+                        <td><code>/api/articles</code></td>
+                        <td>No</td>
+                        <td>List articles with pagination, search, and sort.</td>
+                    </tr>
+                    <tr>
+                        <td><code>GET</code></td>
+                        <td><code>/api/article/:id</code></td>
+                        <td>No</td>
+                        <td>Get one article by ID.</td>
+                    </tr>
+                    <tr>
+                        <td><code>POST</code></td>
+                        <td><code>/api/article</code></td>
+                        <td>Yes</td>
+                        <td>Create a new article.</td>
+                    </tr>
+                    <tr>
+                        <td><code>PUT</code></td>
+                        <td><code>/api/article/:id</code></td>
+                        <td>Yes</td>
+                        <td>Update one or more article fields.</td>
+                    </tr>
+                    <tr>
+                        <td><code>DELETE</code></td>
+                        <td><code>/api/articles/:id</code></td>
+                        <td>Yes</td>
+                        <td>Delete an article by ID.</td>
+                    </tr>
+                    <tr>
+                        <td><code>GET</code></td>
+                        <td><code>/api/users</code></td>
+                        <td>Yes</td>
+                        <td>List users with pagination and search.</td>
+                    </tr>
+                    <tr>
+                        <td><code>GET</code></td>
+                        <td><code>/api/users/:id</code></td>
+                        <td>Yes</td>
+                        <td>Get one user by ID.</td>
+                    </tr>
+                    <tr>
+                        <td><code>POST</code></td>
+                        <td><code>/api/users</code></td>
+                        <td>Yes</td>
+                        <td>Create a new user.</td>
+                    </tr>
+                    <tr>
+                        <td><code>PUT</code></td>
+                        <td><code>/api/users/:id</code></td>
+                        <td>Yes</td>
+                        <td>Update username, email, or password.</td>
+                    </tr>
+                    <tr>
+                        <td><code>DELETE</code></td>
+                        <td><code>/api/users/:id</code></td>
+                        <td>Yes</td>
+                        <td>Delete a user.</td>
+                    </tr>
+                    <tr>
+                        <td><code>GET</code></td>
+                        <td><code>/api/media</code></td>
+                        <td>No</td>
+                        <td>List media items with filters and pagination.</td>
+                    </tr>
+                    <tr>
+                        <td><code>POST</code></td>
+                        <td><code>/api/media-upload</code></td>
+                        <td>Yes</td>
+                        <td>Upload a file.</td>
+                    </tr>
+                    <tr>
+                        <td><code>GET</code></td>
+                        <td><code>/api/media-upload</code></td>
+                        <td>Yes</td>
+                        <td>List uploaded media records.</td>
+                    </tr>
+                    <tr>
+                        <td><code>DELETE</code></td>
+                        <td><code>/api/media/:id</code></td>
+                        <td>Yes</td>
+                        <td>Delete a media item.</td>
+                    </tr>
+                    <tr>
+                        <td><code>DELETE</code></td>
+                        <td><code>/api/media-upload/:id</code></td>
+                        <td>Yes</td>
+                        <td>Delete media via the upload route family.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section class="card api-docs-card mt-4">
+    <div class="card-body p-4">
+        <h2 class="mb-3">Articles API</h2>
+
+        <div class="api-docs-section">
+            <h3 class="h5">GET /api/articles</h3>
+            <p><strong>What it does:</strong> returns a paginated list of articles. You can also search and sort the results.</p>
+            <p><strong>Authentication:</strong> not required.</p>
+            <p><strong>Query parameters:</strong></p>
+            <ul>
+                <li><code>page</code>: page number, default `1`</li>
+                <li><code>per_page</code>: items per page, default `10`, allowed range `1-100`</li>
+                <li><code>search</code>: search text for title and content</li>
+                <li><code>order</code>: `ASC` or `DESC`, default `DESC`</li>
+            </ul>
+            <pre class="api-docs-pre"><code>curl "<%= apiBaseUrl %>/api/articles?page=1&per_page=5&search=node&order=DESC"</code></pre>
+            <pre class="api-docs-pre"><code>{
+  "success": true,
+  "data": [
+    {
+      "id": 2,
+      "title": "Getting Started with Node.js",
+      "content": "Node.js is a powerful JavaScript runtime...",
+      "author": "John Doe",
+      "created_at": "2026-04-02T00:00:00.000Z",
+      "updated_at": "2026-04-02T00:00:00.000Z"
+    }
+  ],
+  "search": {
+    "term": "node"
+  },
+  "sort": {
+    "order": "DESC",
+    "field": "created_at"
+  },
+  "pagination": {
+    "current_page": 1,
+    "per_page": 5,
+    "total_articles": 1,
+    "total_pages": 1,
+    "has_next": false,
+    "has_prev": false
+  }
+}</code></pre>
+        </div>
+
+        <div class="api-docs-section">
+            <h3 class="h5">GET /api/article/:id</h3>
+            <p><strong>What it does:</strong> returns one full article record.</p>
+            <p><strong>Authentication:</strong> not required.</p>
+            <p><strong>Path parameter:</strong> <code>id</code> must be a numeric article ID.</p>
+            <pre class="api-docs-pre"><code>curl "<%= apiBaseUrl %>/api/article/1"</code></pre>
+            <pre class="api-docs-pre"><code>{
+  "success": true,
+  "data": {
+    "id": 1,
+    "title": "Welcome to Our Blog",
+    "content": "This is the first article on our blog...",
+    "featured_image": null,
+    "author": "Admin",
+    "created_at": "2026-04-02T00:00:00.000Z",
+    "updated_at": "2026-04-02T00:00:00.000Z"
+  }
+}</code></pre>
+            <p><strong>Special note:</strong> calling <code>/api/article</code> without an ID returns a guidance message instead of a normal article record.</p>
+        </div>
+
+        <div class="api-docs-section">
+            <h3 class="h5">POST /api/article</h3>
+            <p><strong>What it does:</strong> creates a new article.</p>
+            <p><strong>Authentication:</strong> required.</p>
+            <p><strong>Body format:</strong> JSON</p>
+            <p><strong>Required field:</strong> <code>title</code></p>
+            <p><strong>Optional fields:</strong> <code>content</code>, <code>featured_image</code>, <code>author</code></p>
+            <pre class="api-docs-pre"><code>curl -X POST "<%= apiBaseUrl %>/api/article" \
+  -H "Content-Type: application/json" \
+  -H "api_id: <%= apiCredentials.id %>" \
+  -H "api_key: <%= apiCredentials.key %>" \
+  -d '{
+    "title": "Created from API",
+    "content": "This article was posted by an API client.",
+    "featured_image": "/uploads/example.jpg",
+    "author": "Integration Service"
+  }'</code></pre>
+            <pre class="api-docs-pre"><code>{
+  "success": true,
+  "message": "Article created successfully",
+  "data": {
+    "id": 58,
+    "title": "Created from API",
+    "content": "This article was posted by an API client.",
+    "featured_image": "/uploads/example.jpg",
+    "author": "Integration Service"
+  }
+}</code></pre>
+        </div>
+
+        <div class="api-docs-section">
+            <h3 class="h5">PUT /api/article/:id</h3>
+            <p><strong>What it does:</strong> updates one existing article.</p>
+            <p><strong>Authentication:</strong> required.</p>
+            <p><strong>Path parameter:</strong> <code>id</code> must be a numeric article ID.</p>
+            <p><strong>Body format:</strong> JSON</p>
+            <p><strong>Allowed fields:</strong> <code>title</code>, <code>content</code>, <code>featured_image</code>, <code>author</code></p>
+            <p><strong>Note:</strong> send only the fields you want to change, but at least one field is required.</p>
+            <pre class="api-docs-pre"><code>curl -X PUT "<%= apiBaseUrl %>/api/article/58" \
+  -H "Content-Type: application/json" \
+  -H "api_id: <%= apiCredentials.id %>" \
+  -H "api_key: <%= apiCredentials.key %>" \
+  -d '{
+    "title": "Updated from API",
+    "content": "This article was edited by an API client."
+  }'</code></pre>
+            <pre class="api-docs-pre"><code>{
+  "success": true,
+  "message": "Article updated successfully",
+  "data": {
+    "id": 58,
+    "title": "Updated from API",
+    "content": "This article was edited by an API client.",
+    "featured_image": "/uploads/example.jpg",
+    "author": "Integration Service",
+    "created_at": "2026-04-02T00:00:00.000Z",
+    "updated_at": "2026-04-03T00:00:00.000Z"
+  }
+}</code></pre>
+        </div>
+
+        <div class="api-docs-section mb-0">
+            <h3 class="h5">DELETE /api/articles/:id</h3>
+            <p><strong>What it does:</strong> deletes one article.</p>
+            <p><strong>Authentication:</strong> required.</p>
+            <pre class="api-docs-pre"><code>curl -X DELETE "<%= apiBaseUrl %>/api/articles/58" \
+  -H "api_id: <%= apiCredentials.id %>" \
+  -H "api_key: <%= apiCredentials.key %>"</code></pre>
+            <pre class="api-docs-pre"><code>{
+  "success": true,
+  "message": "Article with ID 58 deleted successfully"
+}</code></pre>
+        </div>
+    </div>
+</section>
+
+<section class="card api-docs-card mt-4">
+    <div class="card-body p-4">
+        <h2 class="mb-3">Users API</h2>
+
+        <div class="api-docs-section">
+            <h3 class="h5">GET /api/users</h3>
+            <p><strong>What it does:</strong> returns a paginated list of users from the database.</p>
+            <p><strong>Authentication:</strong> required.</p>
+            <p><strong>Query parameters:</strong></p>
+            <ul>
+                <li><code>page</code>: page number, default `1`</li>
+                <li><code>per_page</code>: items per page, default `10`, allowed range `1-100`</li>
+                <li><code>search</code>: search by username or email</li>
+            </ul>
+            <pre class="api-docs-pre"><code>curl "<%= apiBaseUrl %>/api/users?page=1&per_page=10&search=admin" \
+  -H "api_id: <%= apiCredentials.id %>" \
+  -H "api_key: <%= apiCredentials.key %>"</code></pre>
+            <pre class="api-docs-pre"><code>{
+  "success": true,
+  "data": [
+    {
+      "id": 1,
+      "username": "admin",
+      "email": "admin@blog.com",
+      "created_at": "2026-04-02T00:00:00.000Z"
+    }
+  ],
+  "pagination": {
+    "current_page": 1,
+    "per_page": 10,
+    "total_users": 1,
+    "total_pages": 1,
+    "has_next": false,
+    "has_prev": false
+  }
+}</code></pre>
+        </div>
+
+        <div class="api-docs-section">
+            <h3 class="h5">GET /api/users/:id</h3>
+            <p><strong>What it does:</strong> returns one user record without exposing the password hash.</p>
+            <p><strong>Authentication:</strong> required.</p>
+            <pre class="api-docs-pre"><code>curl "<%= apiBaseUrl %>/api/users/1" \
+  -H "api_id: <%= apiCredentials.id %>" \
+  -H "api_key: <%= apiCredentials.key %>"</code></pre>
+        </div>
+
+        <div class="api-docs-section">
+            <h3 class="h5">POST /api/users</h3>
+            <p><strong>What it does:</strong> creates a new user in the `users` table.</p>
+            <p><strong>Authentication:</strong> required.</p>
+            <p><strong>Body format:</strong> JSON</p>
+            <p><strong>Required fields:</strong> <code>username</code>, <code>email</code>, <code>password</code></p>
+            <pre class="api-docs-pre"><code>curl -X POST "<%= apiBaseUrl %>/api/users" \
+  -H "Content-Type: application/json" \
+  -H "api_id: <%= apiCredentials.id %>" \
+  -H "api_key: <%= apiCredentials.key %>" \
+  -d '{
+    "username": "new_user",
+    "email": "new_user@example.com",
+    "password": "password123"
+  }'</code></pre>
+            <pre class="api-docs-pre"><code>{
+  "success": true,
+  "message": "User created successfully",
+  "data": {
+    "id": 8,
+    "username": "new_user",
+    "email": "new_user@example.com",
+    "created_at": "2026-04-02T00:00:00.000Z"
+  }
+}</code></pre>
+        </div>
+
+        <div class="api-docs-section">
+            <h3 class="h5">PUT /api/users/:id</h3>
+            <p><strong>What it does:</strong> updates one or more user fields.</p>
+            <p><strong>Authentication:</strong> required.</p>
+            <p><strong>Allowed fields:</strong> <code>username</code>, <code>email</code>, <code>password</code></p>
+            <p><strong>Note:</strong> you only need to send the fields you want to change.</p>
+            <pre class="api-docs-pre"><code>curl -X PUT "<%= apiBaseUrl %>/api/users/8" \
+  -H "Content-Type: application/json" \
+  -H "api_id: <%= apiCredentials.id %>" \
+  -H "api_key: <%= apiCredentials.key %>" \
+  -d '{
+    "email": "updated_user@example.com"
+  }'</code></pre>
+        </div>
+
+        <div class="api-docs-section mb-0">
+            <h3 class="h5">DELETE /api/users/:id</h3>
+            <p><strong>What it does:</strong> deletes a user from the database.</p>
+            <p><strong>Authentication:</strong> required.</p>
+            <pre class="api-docs-pre"><code>curl -X DELETE "<%= apiBaseUrl %>/api/users/8" \
+  -H "api_id: <%= apiCredentials.id %>" \
+  -H "api_key: <%= apiCredentials.key %>"</code></pre>
+        </div>
+    </div>
+</section>
+
+<section class="card api-docs-card mt-4">
+    <div class="card-body p-4">
+        <h2 class="mb-3">Media API</h2>
+
+        <div class="api-docs-section">
+            <h3 class="h5">GET /api/media</h3>
+            <p><strong>What it does:</strong> returns a paginated list of media items.</p>
+            <p><strong>Authentication:</strong> not required.</p>
+            <p><strong>Query parameters:</strong></p>
+            <ul>
+                <li><code>page</code>: page number, default `1`</li>
+                <li><code>per_page</code>: items per page, default `10`, allowed range `1-100`</li>
+                <li><code>order</code>: `ASC` or `DESC`</li>
+                <li><code>file_type</code>: exact MIME type, for example `image/jpeg`</li>
+                <li><code>date_from</code>: minimum upload date, for example `2026-04-01`</li>
+                <li><code>date_to</code>: maximum upload date, for example `2026-04-30`</li>
+            </ul>
+            <pre class="api-docs-pre"><code>curl "<%= apiBaseUrl %>/api/media?per_page=6&file_type=image/jpeg&order=DESC"</code></pre>
+            <pre class="api-docs-pre"><code>{
+  "success": true,
+  "data": [
+    {
+      "id": 1,
+      "filename": "sample-1.jpg",
+      "original_name": "sample-1.jpg",
+      "mimetype": "image/jpeg",
+      "size": 110000,
+      "uploaded_by": "Admin",
+      "uploaded_at": "2026-04-02T00:00:00.000Z",
+      "url": "/uploads/sample-1.jpg"
+    }
+  ],
+  "filters": {
+    "page": 1,
+    "per_page": 6,
+    "order": "DESC",
+    "file_type": "image/jpeg",
+    "date_from": null,
+    "date_to": null
+  }
+}</code></pre>
+        </div>
+
+        <div class="api-docs-section">
+            <h3 class="h5">POST /api/media-upload</h3>
+            <p><strong>What it does:</strong> uploads one file and stores a media record in the database.</p>
+            <p><strong>Authentication:</strong> required.</p>
+            <p><strong>Request type:</strong> <code>multipart/form-data</code></p>
+            <p><strong>Field name:</strong> <code>file</code></p>
+            <p><strong>Allowed file types:</strong> JPEG, JPG, PNG, GIF, WebP, MP4, AVI, MOV, PDF, DOC, DOCX, TXT, CSV, JSON</p>
+            <p><strong>Maximum file size:</strong> 10 MB</p>
+            <pre class="api-docs-pre"><code>curl -X POST "<%= apiBaseUrl %>/api/media-upload" \
+  -H "api_id: <%= apiCredentials.id %>" \
+  -H "api_key: <%= apiCredentials.key %>" \
+  -F "file=@/absolute/path/to/file.jpg"</code></pre>
+            <pre class="api-docs-pre"><code>{
+  "success": true,
+  "message": "File uploaded successfully",
+  "data": {
+    "id": 51,
+    "filename": "1775140552859-649903387.jpg",
+    "original_name": "file.jpg",
+    "mimetype": "image/jpeg",
+    "size": 2048576,
+    "url": "/uploads/1775140552859-649903387.jpg",
+    "uploaded_by": "API User"
+  }
+}</code></pre>
+        </div>
+
+        <div class="api-docs-section">
+            <h3 class="h5">GET /api/media-upload</h3>
+            <p><strong>What it does:</strong> returns all uploaded media records from the media table.</p>
+            <p><strong>Authentication:</strong> required.</p>
+            <pre class="api-docs-pre"><code>curl "<%= apiBaseUrl %>/api/media-upload" \
+  -H "api_id: <%= apiCredentials.id %>" \
+  -H "api_key: <%= apiCredentials.key %>"</code></pre>
+        </div>
+
+        <div class="api-docs-section">
+            <h3 class="h5">DELETE /api/media/:id</h3>
+            <p><strong>What it does:</strong> deletes a media record and tries to remove the physical file.</p>
+            <p><strong>Authentication:</strong> required.</p>
+            <pre class="api-docs-pre"><code>curl -X DELETE "<%= apiBaseUrl %>/api/media/51" \
+  -H "api_id: <%= apiCredentials.id %>" \
+  -H "api_key: <%= apiCredentials.key %>"</code></pre>
+        </div>
+
+        <div class="api-docs-section mb-0">
+            <h3 class="h5">DELETE /api/media-upload/:id</h3>
+            <p><strong>What it does:</strong> deletes a media record using the upload route family. This overlaps with <code>/api/media/:id</code>.</p>
+            <p><strong>Authentication:</strong> required.</p>
+            <pre class="api-docs-pre"><code>curl -X DELETE "<%= apiBaseUrl %>/api/media-upload/51" \
+  -H "api_id: <%= apiCredentials.id %>" \
+  -H "api_key: <%= apiCredentials.key %>"</code></pre>
+        </div>
+    </div>
+</section>
+
+<section class="card api-docs-card mt-4">
+    <div class="card-body p-4">
+        <h2 class="mb-3">Easy Client Examples</h2>
+
+        <div class="api-docs-section">
+            <h3 class="h5">JavaScript fetch</h3>
+            <pre class="api-docs-pre"><code>async function getArticles() {
+  const response = await fetch('<%= apiBaseUrl %>/api/articles?page=1&per_page=5');
+  return response.json();
+}
+
+async function createArticle() {
+  const response = await fetch('<%= apiBaseUrl %>/api/article', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      api_id: '<%= apiCredentials.id %>',
+      api_key: '<%= apiCredentials.key %>'
+    },
+    body: JSON.stringify({
+      title: 'Article from fetch',
+      content: 'Posted from a JavaScript client'
+    })
+  });
+
+  return response.json();
+}
+
+async function updateArticle(articleId) {
+  const response = await fetch(`<%= apiBaseUrl %>/api/article/${articleId}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      api_id: '<%= apiCredentials.id %>',
+      api_key: '<%= apiCredentials.key %>'
+    },
+    body: JSON.stringify({
+      title: 'Updated from fetch'
+    })
+  });
+
+  return response.json();
+}</code></pre>
+        </div>
+
+        <div class="api-docs-section mb-0">
+            <h3 class="h5">PowerShell</h3>
+            <pre class="api-docs-pre"><code>$headers = @{
+  api_id = "<%= apiCredentials.id %>"
+  api_key = "<%= apiCredentials.key %>"
+}
+
+Invoke-WebRequest `
+  -Uri "<%= apiBaseUrl %>/api/article" `
+  -Method POST `
+  -Headers $headers `
+  -ContentType "application/json" `
+  -Body '{"title":"Posted from PowerShell","content":"Hello from PowerShell"}'
+
+Invoke-WebRequest `
+  -Uri "<%= apiBaseUrl %>/api/article/58" `
+  -Method PUT `
+  -Headers $headers `
+  -ContentType "application/json" `
+  -Body '{"title":"Updated from PowerShell"}'</code></pre>
+        </div>
+    </div>
+</section>
+
+<section class="card api-docs-card mt-4">
+    <div class="card-body p-4">
+        <h2 class="mb-3">Common Errors and Notes</h2>
+        <div class="api-docs-section">
+            <h3 class="h5">Missing auth headers</h3>
+            <pre class="api-docs-pre"><code>{
+  "success": false,
+  "error": "Authentication required",
+  "message": "API_ID and API_KEY headers are required for this operation"
+}</code></pre>
+        </div>
+        <div class="api-docs-section">
+            <h3 class="h5">Invalid credentials</h3>
+            <pre class="api-docs-pre"><code>{
+  "success": false,
+  "error": "Authentication failed",
+  "message": "Invalid API credentials"
+}</code></pre>
+        </div>
+        <div class="api-docs-section">
+            <h3 class="h5">Validation errors</h3>
+            <pre class="api-docs-pre"><code>{
+  "success": false,
+  "error": "Validation error",
+  "message": "Title is required"
+}</code></pre>
+        </div>
+        <div class="api-docs-section">
+            <h3 class="h5">Article not found</h3>
+            <pre class="api-docs-pre"><code>{
+  "success": false,
+  "error": "Article not found",
+  "message": "No article found with ID: 58"
+}</code></pre>
+        </div>
+        <div class="api-docs-section mb-0">
+            <h3 class="h5">Practical notes</h3>
+            <ul class="mb-0">
+                <li>Dates are returned in ISO 8601 format.</li>
+                <li>File sizes are returned in bytes.</li>
+                <li>Public routes are useful for websites, mobile apps, and external readers.</li>
+                <li>Protected routes are intended for content management and integrations.</li>
+                <li>The markdown file and this in-app page describe the same API behavior.</li>
+            </ul>
+        </div>
+    </div>
+</section>

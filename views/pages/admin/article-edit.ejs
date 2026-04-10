@@ -1,0 +1,78 @@
+<%
+title = 'Edit Article';
+%>
+
+<div class="container my-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+                <div>
+                    <h1 class="display-6 mb-1">Edit Article</h1>
+                    <p class="text-muted mb-0">Update article details and content.</p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="/article/<%= article.id %>" class="btn btn-outline-secondary">View Article</a>
+                    <a href="/admin/articles" class="btn btn-outline-secondary">Back to Articles</a>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <% if (error) { %>
+                        <div class="alert alert-danger" role="alert"><%= error %></div>
+                    <% } %>
+                    <% if (!tinyMceEnabled) { %>
+                        <div class="alert alert-warning" role="alert">
+                            TinyMCE is not enabled yet. Set `TINYMCE_API_KEY` in your environment to use the TinyMCE free cloud editor.
+                        </div>
+                    <% } %>
+
+                    <form method="POST" action="/admin/article-edit/<%= article.id %>">
+                        <div class="mb-3">
+                            <label for="title" class="form-label">Title</label>
+                            <input type="text" id="title" name="title" class="form-control" value="<%= article.title %>" required>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="author" class="form-label">Author</label>
+                                <input type="text" id="author" class="form-control" value="<%= currentAuthor || article.author || 'Unknown user' %>" readonly>
+                                <div class="form-text">Saving changes will set the article author to your signed-in account.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="featured_image" class="form-label">Featured Image URL</label>
+                                <div class="input-group mb-2">
+                                    <input type="text" id="featured_image" name="featured_image" class="form-control" value="<%= article.featured_image || '' %>" placeholder="/uploads/example.jpg" data-featured-image-input>
+                                    <button type="button" class="btn btn-outline-primary" data-open-media-picker="featured">Choose Media</button>
+                                    <button type="button" class="btn btn-outline-secondary" data-open-media-picker="featured-upload">Upload</button>
+                                </div>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button type="button" class="btn btn-sm btn-outline-danger <%= article.featured_image ? '' : 'd-none' %>" data-clear-featured-image>Clear Image</button>
+                                </div>
+                                <div class="featured-image-preview mt-3 <%= article.featured_image ? '' : 'd-none' %>" data-featured-image-preview>
+                                    <img
+                                        src="<%= article.featured_image || '' %>"
+                                        alt="Featured image preview"
+                                        class="img-fluid rounded border <%= article.featured_image ? '' : 'd-none' %>"
+                                        data-featured-image-preview-image>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="content" class="form-label">Content</label>
+                            <textarea id="content" name="content" class="form-control" rows="20" data-tinymce placeholder="Write your article content here..."><%= article.content || '' %></textarea>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-primary">Save Changes</button>
+                            <a href="/admin/articles" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../../partials/admin-media-picker') %>

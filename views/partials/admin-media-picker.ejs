@@ -1,0 +1,70 @@
+<div class="modal fade" id="adminMediaPickerModal" tabindex="-1" aria-labelledby="adminMediaPickerModalLabel" aria-hidden="true" data-media-picker-modal>
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title" id="adminMediaPickerModalLabel">Media Library</h5>
+                    <div class="small text-muted" data-media-picker-subtitle>Select existing media or upload a new file.</div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <button type="button" class="btn btn-sm btn-primary" data-media-tab="library">Library</button>
+                    <button type="button" class="btn btn-sm btn-outline-primary" data-media-tab="upload">Upload</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary ms-auto" data-media-refresh>
+                        <i class="fas fa-rotate-right"></i> Refresh
+                    </button>
+                </div>
+
+                <div class="alert d-none" role="alert" data-media-alert></div>
+
+                <section data-media-panel="library">
+                    <div class="row g-3 align-items-end mb-3">
+                        <div class="col-md-8">
+                            <label for="media-library-search" class="form-label">Search Media</label>
+                            <input type="text" id="media-library-search" class="form-control" placeholder="Search by file name..." data-media-search>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="media-library-filter" class="form-label">Type</label>
+                            <select id="media-library-filter" class="form-select" data-media-filter>
+                                <option value="">All Types</option>
+                                <option value="image/">Images</option>
+                                <option value="video/">Videos</option>
+                                <option value="application/">Documents</option>
+                                <option value="text/">Text</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="media-picker-grid" data-media-grid></div>
+                    <div class="text-center text-muted py-4 d-none" data-media-empty>No media items match your filters.</div>
+                </section>
+
+                <section class="d-none" data-media-panel="upload">
+                    <form data-media-upload-form>
+                        <div class="mb-3">
+                            <label for="media-upload-file" class="form-label">Choose file</label>
+                            <input
+                                id="media-upload-file"
+                                type="file"
+                                name="file"
+                                class="form-control"
+                                accept=".jpg,.jpeg,.png,.gif,.webp,.mp4,.avi,.mov,.pdf,.doc,.docx,.txt,.csv,.json"
+                                required>
+                            <div class="form-text">
+                                Supported: JPG, PNG, GIF, WebP, MP4, AVI, MOV, PDF, DOC, DOCX, TXT, CSV, JSON. Max size: 10 MB.
+                            </div>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-primary" data-media-upload-button>
+                                <i class="fas fa-upload"></i> Upload to Media Library
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" data-media-tab="library">Back to Library</button>
+                        </div>
+                    </form>
+                </section>
+            </div>
+        </div>
+    </div>
+</div>

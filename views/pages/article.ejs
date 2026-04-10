@@ -1,0 +1,56 @@
+<%
+// Set title for layout
+title = article ? article.title : 'Article';
+%>
+
+<% if (article) { %>
+<div class="container my-4">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <article class="blog-post">
+                <% if (article.featured_image) { %>
+                <div class="text-center mb-4">
+                    <img src="<%= article.featured_image %>" alt="<%= article.title %>" class="img-fluid rounded">
+                </div>
+                <% } %>
+
+                <h1 class="display-4 mb-3"><%= article.title %></h1>
+
+                <div class="d-flex align-items-center text-muted mb-4">
+                    <span class="me-3">
+                        <i class="fas fa-user"></i> By <%= article.author %>
+                    </span>
+                    <span>
+                        <i class="fas fa-calendar"></i> <%= new Date(article.created_at).toLocaleDateString('en-US', {
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric'
+                        }) %>
+                    </span>
+                </div>
+
+                <div class="article-content">
+                    <%- article.content.replace(/\n/g, '<br>') %>
+                </div>
+
+                <hr class="my-4">
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <a href="/articles" class="btn btn-outline-primary">
+                        <i class="fas fa-arrow-left"></i> Back to Articles
+                    </a>
+                    <small class="text-muted">
+                        Last updated: <%= new Date(article.updated_at).toLocaleDateString() %>
+                    </small>
+                </div>
+            </article>
+        </div>
+    </div>
+</div>
+<% } else { %>
+<div class="jumbotron bg-light p-5 rounded">
+    <h1 class="display-4">Article Not Found</h1>
+    <p class="lead">The article you're looking for doesn't exist.</p>
+    <a href="/articles" class="btn btn-primary">View All Articles</a>
+</div>
+<% } %>

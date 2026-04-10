@@ -1,0 +1,134 @@
+<div class="container my-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+          <h1 class="mb-1">Upload Media</h1>
+          <p class="text-muted mb-0">Add images, videos, and supported documents to your media library.</p>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <span class="badge bg-primary">Logged in as: <%= user.username %></span>
+          <a href="/admin/media" class="btn btn-outline-secondary btn-sm">Back to Media</a>
+        </div>
+      </div>
+
+      <div class="card shadow-sm">
+        <div class="card-body p-4">
+          <div id="upload-alert" class="alert d-none" role="alert"></div>
+
+          <form id="media-upload-form" enctype="multipart/form-data">
+            <div class="mb-3">
+              <label for="media-file" class="form-label">Choose file</label>
+              <input
+                class="form-control"
+                type="file"
+                id="media-file"
+                name="file"
+                accept=".jpg,.jpeg,.png,.gif,.webp,.mp4,.avi,.mov,.pdf,.doc,.docx,.txt,.csv,.json"
+                required>
+              <div class="form-text">
+                Supported: JPG, PNG, GIF, WebP, MP4, AVI, MOV, PDF, DOC, DOCX, TXT, CSV, JSON. Max size: 10 MB.
+              </div>
+            </div>
+
+            <div id="selected-file-info" class="small text-muted mb-3 d-none"></div>
+
+            <div class="d-flex flex-wrap gap-2">
+              <button type="submit" id="upload-button" class="btn btn-primary">
+                <i class="fas fa-upload"></i> Upload File
+              </button>
+              <a href="/admin/media" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="card mt-4 border-0 bg-light">
+        <div class="card-body">
+          <h2 class="h5">Tips</h2>
+          <ul class="mb-0 ps-3">
+            <li>Uploaded files will appear in the media gallery after a successful upload.</li>
+            <li>Use the media gallery to preview, delete, or bulk-delete items.</li>
+            <li>Large files or unsupported types will be rejected by the server.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const uploadForm = document.getElementById('media-upload-form');
+const fileInput = document.getElementById('media-file');
+const uploadButton = document.getElementById('upload-button');
+const uploadAlert = document.getElementById('upload-alert');
+const selectedFileInfo = document.getElementById('selected-file-info');
+
+function showAlert(message, type) {
+  uploadAlert.className = `alert alert-${type}`;
+  uploadAlert.textContent = message;
+}
+
+function clearAlert() {
+  uploadAlert.className = 'alert d-none';
+  uploadAlert.textContent = '';
+}
+
+fileInput.addEventListener('change', () => {
+  clearAlert();
+
+  if (!fileInput.files || fileInput.files.length === 0) {
+    selectedFileInfo.classList.add('d-none');
+    selectedFileInfo.textContent = '';
+    return;
+  }
+
+  const file = fileInput.files[0];
+  const sizeInKb = (file.size / 1024).toFixed(1);
+  selectedFileInfo.textContent = `Selected: ${file.name} (${sizeInKb} KB)`;
+  selectedFileInfo.classList.remove('d-none');
+});
+
+uploadForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  clearAlert();
+
+  if (!fileInput.files || fileInput.files.length === 0) {
+    showAlert('Please choose a file to upload.', 'warning');
+    return;
+  }
+
+  const formData = new FormData(uploadForm);
+  const originalButtonHtml = uploadButton.innerHTML;
+
+  uploadButton.disabled = true;
+  uploadButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading...';
+
+  try {
+    const response = await fetch('/api/media-upload', {
+      method: 'POST',
+      body: formData
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.message || result.error || 'Upload failed');
+    }
+
+    showAlert('File uploaded successfully. Redirecting to the media gallery...', 'success');
+    uploadForm.reset();
+    selectedFileInfo.classList.add('d-none');
+    selectedFileInfo.textContent = '';
+
+    window.setTimeout(() => {
+      window.location.href = '/admin/media';
+    }, 900);
+  } catch (error) {
+    showAlert(error.message || 'Unable to upload this file right now.', 'danger');
+  } finally {
+    uploadButton.disabled = false;
+    uploadButton.innerHTML = originalButtonHtml;
+  }
+});
+</script>

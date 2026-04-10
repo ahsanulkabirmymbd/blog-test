@@ -1,0 +1,371 @@
+<%
+// Set title for layout
+title = 'Media Gallery';
+%>
+
+<div class="container my-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+                <div>
+                    <h1 class="display-4">Media Gallery</h1>
+                    <p class="lead text-muted mb-0">
+                        <%= pagination.total_items %> media item<%= pagination.total_items !== 1 ? 's' : '' %> found
+                    </p>
+                </div>
+                <a href="/admin/media-upload" class="btn btn-primary">
+                    <i class="fas fa-upload"></i> Upload Media
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters and Controls Row -->
+    <div class="row mb-4">
+        <div class="col-lg-6">
+            <!-- File Type Filter -->
+            <form method="GET" action="<%= baseRoute %>" class="d-flex mb-3">
+                <select name="file_type" class="form-select me-2" onchange="this.form.submit()">
+                    <option value="">All File Types</option>
+                    <option value="image/jpeg" <%= filters.file_type === 'image/jpeg' ? 'selected' : '' %>>JPEG Images</option>
+                    <option value="image/png" <%= filters.file_type === 'image/png' ? 'selected' : '' %>>PNG Images</option>
+                    <option value="image/gif" <%= filters.file_type === 'image/gif' ? 'selected' : '' %>>GIF Images</option>
+                    <option value="image/webp" <%= filters.file_type === 'image/webp' ? 'selected' : '' %>>WebP Images</option>
+                    <option value="video/mp4" <%= filters.file_type === 'video/mp4' ? 'selected' : '' %>>MP4 Videos</option>
+                    <option value="application/pdf" <%= filters.file_type === 'application/pdf' ? 'selected' : '' %>>PDF Documents</option>
+                    <option value="text/plain" <%= filters.file_type === 'text/plain' ? 'selected' : '' %>>Text Files</option>
+                </select>
+                <input type="hidden" name="order" value="<%= filters.order %>">
+                <input type="hidden" name="per_page" value="<%= pagination.per_page %>">
+                <input type="hidden" name="date_from" value="<%= filters.date_from || '' %>">
+                <input type="hidden" name="date_to" value="<%= filters.date_to || '' %>">
+                <% if (filters.file_type) { %>
+                    <a href="<%= baseRoute %>" class="btn btn-outline-secondary ms-2">
+                        <i class="fas fa-times"></i> Clear Filter
+                    </a>
+                <% } %>
+            </form>
+        </div>
+
+        <div class="col-lg-6">
+            <!-- Sort and Per Page Controls -->
+            <form method="GET" action="<%= baseRoute %>" class="row g-2">
+                <input type="hidden" name="file_type" value="<%= filters.file_type || '' %>">
+                <input type="hidden" name="date_from" value="<%= filters.date_from || '' %>">
+                <input type="hidden" name="date_to" value="<%= filters.date_to || '' %>">
+
+                <div class="col-md-6">
+                    <select name="order" class="form-select" onchange="this.form.submit()">
+                        <option value="DESC" <%= filters.order === 'DESC' ? 'selected' : '' %>>Newest First</option>
+                        <option value="ASC" <%= filters.order === 'ASC' ? 'selected' : '' %>>Oldest First</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <select name="per_page" class="form-select" onchange="this.form.submit()">
+                        <option value="6" <%= pagination.per_page === 6 ? 'selected' : '' %>>6 per page</option>
+                        <option value="12" <%= pagination.per_page === 12 ? 'selected' : '' %>>12 per page</option>
+                        <option value="24" <%= pagination.per_page === 24 ? 'selected' : '' %>>24 per page</option>
+                        <option value="48" <%= pagination.per_page === 48 ? 'selected' : '' %>>48 per page</option>
+                    </select>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Media Grid -->
+    <% if (media && media.length > 0) { %>
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="select-all-media" onchange="toggleAllMediaSelections(this.checked)">
+                <label class="form-check-label" for="select-all-media">
+                    Select all on this page
+                </label>
+            </div>
+            <button
+                type="button"
+                class="btn btn-danger btn-sm"
+                id="bulk-delete-button"
+                onclick="deleteSelectedMedia()"
+                disabled>
+                <i class="fas fa-trash"></i> Delete Selected (<span id="selected-count">0</span>)
+            </button>
+        </div>
+
+        <div class="row">
+            <% media.forEach(item => { %>
+                <div class="col-lg-2 col-md-3 col-sm-4 col-6 mb-4" id="media-card-<%= item.id %>">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-header bg-white border-0 pb-0">
+                            <div class="form-check">
+                                <input
+                                    class="form-check-input media-select"
+                                    type="checkbox"
+                                    value="<%= item.id %>"
+                                    id="media-select-<%= item.id %>"
+                                    data-name="<%= item.original_name %>"
+                                    onchange="updateSelectionState()">
+                                <label class="form-check-label small text-muted" for="media-select-<%= item.id %>">
+                                    Select
+                                </label>
+                            </div>
+                        </div>
+                        <% if (item.mimetype.startsWith('image/')) { %>
+                            <img src="<%= item.url %>" class="card-img-top" alt="<%= item.original_name %>"
+                                 style="height: 150px; object-fit: cover; cursor: pointer;"
+                                 onclick="openModal('<%= item.url %>', '<%= item.original_name %>', '<%= item.mimetype %>')">
+                        <% } else if (item.mimetype.startsWith('video/')) { %>
+                            <video class="card-img-top" style="height: 150px; object-fit: cover; cursor: pointer;"
+                                   onclick="openModal('<%= item.url %>', '<%= item.original_name %>', '<%= item.mimetype %>')">
+                                <source src="<%= item.url %>" type="<%= item.mimetype %>">
+                                Your browser does not support the video tag.
+                            </video>
+                        <% } else { %>
+                            <div class="card-img-top d-flex align-items-center justify-content-center bg-light"
+                                 style="height: 150px; cursor: pointer;"
+                                 onclick="openModal('<%= item.url %>', '<%= item.original_name %>', '<%= item.mimetype %>')">
+                                <i class="fas fa-file fa-3x text-muted"></i>
+                            </div>
+                        <% } %>
+
+                        <div class="card-body p-2">
+                            <h6 class="card-title text-truncate mb-1" title="<%= item.original_name %>">
+                                <%= item.original_name.length > 20 ? item.original_name.substring(0, 20) + '...' : item.original_name %>
+                            </h6>
+                            <small class="text-muted d-block">
+                                <%= (item.size / 1024).toFixed(1) %> KB
+                            </small>
+                            <small class="text-muted d-block">
+                                <%= new Date(item.uploaded_at).toLocaleDateString() %>
+                            </small>
+                            <button
+                                type="button"
+                                class="btn btn-sm btn-outline-danger w-100 mt-2"
+                                onclick='deleteMedia(<%- JSON.stringify({ id: item.id, original_name: item.original_name }) %>)'>
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            <% }); %>
+        </div>
+    <% } else { %>
+        <div class="row">
+            <div class="col-12">
+                <div class="text-center py-5">
+                    <i class="fas fa-images fa-4x text-muted mb-3"></i>
+                    <h3 class="text-muted">No Media Found</h3>
+                    <p class="text-muted">Try adjusting your filters or check back later.</p>
+                </div>
+            </div>
+        </div>
+    <% } %>
+
+    <!-- Pagination -->
+    <% if (pagination.total_pages > 1) { %>
+        <nav aria-label="Media pagination" class="mt-4">
+            <ul class="pagination justify-content-center">
+                <% if (pagination.has_prev) { %>
+                    <li class="page-item">
+                        <a class="page-link" href="<%= buildPageUrl(pagination.prev_page) %>">
+                            <i class="fas fa-chevron-left"></i> Previous
+                        </a>
+                    </li>
+                <% } %>
+
+                <% for (let i = Math.max(1, pagination.current_page - 2); i <= Math.min(pagination.total_pages, pagination.current_page + 2); i++) { %>
+                    <li class="page-item <%= i === pagination.current_page ? 'active' : '' %>">
+                        <a class="page-link" href="<%= buildPageUrl(i) %>"><%= i %></a>
+                    </li>
+                <% } %>
+
+                <% if (pagination.has_next) { %>
+                    <li class="page-item">
+                        <a class="page-link" href="<%= buildPageUrl(pagination.next_page) %>">
+                            Next <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </li>
+                <% } %>
+            </ul>
+        </nav>
+    <% } %>
+</div>
+
+<!-- Modal for viewing media -->
+<div class="modal fade" id="mediaModal" tabindex="-1" aria-labelledby="mediaModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="mediaModalLabel">Media Viewer</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <div id="mediaContent"></div>
+                <div id="mediaInfo" class="mt-3 text-muted"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function openModal(url, filename, mimetype) {
+    const modal = new bootstrap.Modal(document.getElementById('mediaModal'));
+    const contentDiv = document.getElementById('mediaContent');
+    const infoDiv = document.getElementById('mediaInfo');
+
+    // Clear previous content
+    contentDiv.innerHTML = '';
+    infoDiv.innerHTML = '';
+
+    if (mimetype.startsWith('image/')) {
+        contentDiv.innerHTML = `<img src="${url}" class="img-fluid" alt="${filename}">`;
+    } else if (mimetype.startsWith('video/')) {
+        contentDiv.innerHTML = `
+            <video controls class="w-100">
+                <source src="${url}" type="${mimetype}">
+                Your browser does not support the video tag.
+            </video>
+        `;
+    } else {
+        contentDiv.innerHTML = `
+            <div class="text-center">
+                <i class="fas fa-file fa-4x text-muted mb-3"></i>
+                <p>This file type cannot be previewed in the browser.</p>
+                <a href="${url}" class="btn btn-primary" download="${filename}">
+                    <i class="fas fa-download"></i> Download File
+                </a>
+            </div>
+        `;
+    }
+
+    infoDiv.innerHTML = `
+        <strong>${filename}</strong><br>
+        <small>Type: ${mimetype}</small>
+    `;
+
+    modal.show();
+}
+
+async function deleteMedia(item) {
+    const confirmed = window.confirm(`Delete "${item.original_name}"? This will remove the file and its media record permanently.`);
+    if (!confirmed) {
+        return;
+    }
+
+    try {
+        const response = await fetch(`/api/media/${item.id}`, {
+            method: 'DELETE',
+            headers: {
+                'Accept': 'application/json'
+            }
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || result.error || 'Delete failed');
+        }
+
+        const card = document.getElementById(`media-card-${item.id}`);
+        if (card) {
+            card.remove();
+        }
+
+        window.location.reload();
+    } catch (error) {
+        window.alert(error.message || 'Unable to delete this media item right now.');
+    }
+}
+
+function getSelectedMediaCheckboxes() {
+    return Array.from(document.querySelectorAll('.media-select:checked'));
+}
+
+function updateSelectionState() {
+    const allCheckboxes = Array.from(document.querySelectorAll('.media-select'));
+    const selectedCheckboxes = getSelectedMediaCheckboxes();
+    const selectedCount = selectedCheckboxes.length;
+    const selectedCountElement = document.getElementById('selected-count');
+    const bulkDeleteButton = document.getElementById('bulk-delete-button');
+    const selectAllCheckbox = document.getElementById('select-all-media');
+
+    if (selectedCountElement) {
+        selectedCountElement.textContent = selectedCount;
+    }
+
+    if (bulkDeleteButton) {
+        bulkDeleteButton.disabled = selectedCount === 0;
+    }
+
+    if (selectAllCheckbox) {
+        selectAllCheckbox.checked = allCheckboxes.length > 0 && selectedCount === allCheckboxes.length;
+        selectAllCheckbox.indeterminate = selectedCount > 0 && selectedCount < allCheckboxes.length;
+    }
+}
+
+function toggleAllMediaSelections(checked) {
+    document.querySelectorAll('.media-select').forEach((checkbox) => {
+        checkbox.checked = checked;
+    });
+
+    updateSelectionState();
+}
+
+async function deleteSelectedMedia() {
+    const selectedCheckboxes = getSelectedMediaCheckboxes();
+
+    if (selectedCheckboxes.length === 0) {
+        return;
+    }
+
+    const confirmed = window.confirm(`Delete ${selectedCheckboxes.length} selected item(s)? This will remove the files and their media records permanently.`);
+    if (!confirmed) {
+        return;
+    }
+
+    const bulkDeleteButton = document.getElementById('bulk-delete-button');
+    const originalButtonHtml = bulkDeleteButton ? bulkDeleteButton.innerHTML : '';
+
+    if (bulkDeleteButton) {
+        bulkDeleteButton.disabled = true;
+        bulkDeleteButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Deleting...';
+    }
+
+    const failures = [];
+
+    for (const checkbox of selectedCheckboxes) {
+        const item = {
+            id: checkbox.value,
+            original_name: checkbox.dataset.name || `Item ${checkbox.value}`
+        };
+
+        try {
+            const response = await fetch(`/api/media/${item.id}`, {
+                method: 'DELETE',
+                headers: {
+                    'Accept': 'application/json'
+                }
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || result.error || 'Delete failed');
+            }
+        } catch (error) {
+            failures.push(`${item.original_name}: ${error.message || 'Delete failed'}`);
+        }
+    }
+
+    if (failures.length === 0) {
+        window.location.reload();
+        return;
+    }
+
+    window.alert(`Some items could not be deleted:\n\n${failures.join('\n')}`);
+    window.location.reload();
+}
+
+updateSelectionState();
+</script>
